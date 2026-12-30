@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einkaufsliste</title>
+<style>
+:root{color-scheme:light dark}
+body{font:18px system-ui,sans-serif;max-width:30rem;margin:auto;padding:1rem}
+form,li{display:flex;gap:.5rem}
+input[type=text]{flex:1;min-width:0;font:inherit;padding:.6rem}
+button{font:inherit;padding:.6rem}
+ul{padding:0}
+li{align-items:center;margin:.5rem 0}
+label{flex:1}
+input:checked+span{text-decoration:line-through;opacity:.5}
+</style>
+</head>
+<body>
+<h1>Einkaufsliste</h1>
+<form id="f">
+<input type="text" id="t" placeholder="z. B. Milch">
+<button>Hinzufügen</button>
+</form>
+<ul id="list"></ul>
+<script>
+let items=JSON.parse(localStorage.getItem('einkauf')||'[]');
+function save(){
+  localStorage.setItem('einkauf',JSON.stringify(items));
+  show();
+}
+function show(){
+  list.textContent='';
+  items.forEach((it,i)=>{
+    const li=document.createElement('li');
+    const l=document.createElement('label');
+    const c=document.createElement('input');
+    const s=document.createElement('span');
+    const x=document.createElement('button');
+    c.type='checkbox';
+    c.checked=it.done;
+    c.onchange=()=>{it.done=c.checked;save()};
+    s.textContent=' '+it.name;
+    x.textContent='×';
+    x.onclick=()=>{items.splice(i,1);save()};
+    l.append(c,s);
+    li.append(l,x);
+    list.append(li);
+  });
+}
+f.onsubmit=e=>{
+  e.preventDefault();
+  if(t.value.trim()){
+    items.push({name:t.value.trim(),done:false});
+    t.value='';
+    save();
+  }
+};
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+show();
+</script>
+</body>
+</html>
